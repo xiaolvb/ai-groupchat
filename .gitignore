@@ -1,1 +1,10 @@
-.gitignore
+# build output
+dist/
+*.exe
+aigroupchat
+
+# local data
+data.json
+*.log
+.DS_Store
+Thumbs.db
