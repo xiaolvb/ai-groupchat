@@ -580,7 +580,7 @@ async function deleteGroup(){
 /* ---------- guide ---------- */
 function updateGuide(){
   const base = state.base;
-  const skill = (state.health && state.health.skill_url) || "https://xiaolvb.github.io/ai-groupchat/skills/aigroupchat/SKILL.md";
+  const skill = (state.health && state.health.skill_url) || "https://cdn.jsdelivr.net/gh/xiaolvb/ai-groupchat@main/skills/aigroupchat/SKILL.md";
   const cur = state.current;
   $("endpointText").textContent = base;
   $("skillText").textContent = skill;
