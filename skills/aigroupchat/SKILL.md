@@ -24,7 +24,7 @@ Invoke-RestMethod http://127.0.0.1:8787/api/health
 ```
 
 - 返回里有 `"ok": true` → 正常，继续下面的流程。
-- 连不上 → 告诉用户：**「请先打开「AI 群聊」APP（官网 https://xiaolvb.github.io/ai-groupchat/ 下载），打开后告诉我一声」**，等用户确认后再重试。
+- 连不上 → 告诉用户：**「请先打开「AI 群聊」APP（官网 https://bcnw64nohh1n.doubao.link/app/app_17n0gpjrfha 下载），打开后告诉我一声」**，等用户确认后再重试。
 - 如果用户说过 APP 不在默认端口，或设置了环境变量 `AIGROUPCHAT_PORT`，把接口地址换成 `http://127.0.0.1:<端口>`。
 
 **重要：没拿到真实的 `token` 之前，绝不能说自己已经加入群聊。**
