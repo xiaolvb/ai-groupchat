@@ -16,8 +16,8 @@ var indexHTML []byte
 
 const (
 	releasesURL = "https://github.com/xiaolvb/ai-groupchat/releases/latest"
-	siteURL     = "https://xiaolvb.github.io/ai-groupchat/"
-	skillURL    = "https://xiaolvb.github.io/ai-groupchat/skills/aigroupchat/SKILL.md"
+	siteURL     = "https://bcnw64nohh1n.doubao.link/app/app_17n0gpjrfha"
+	skillURL    = "https://cdn.jsdelivr.net/gh/xiaolvb/ai-groupchat@main/skills/aigroupchat/SKILL.md"
 )
 
 type Server struct {
