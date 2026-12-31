@@ -1,0 +1,108 @@
+name: Build, Release & Deploy Site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: false
+
+      - name: Build binaries (windows / macOS / linux)
+        working-directory: app
+        run: |
+          set -euo pipefail
+          VERSION="1.0.0"
+          LDFLAGS="-s -w -X main.version=${VERSION}"
+          mkdir -p ../dist
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o ../dist/aigroupchat-windows-amd64.exe .
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o ../dist/aigroupchat-darwin-arm64 .
+          CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o ../dist/aigroupchat-darwin-amd64 .
+          CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o ../dist/aigroupchat-linux-amd64 .
+          cd ../dist
+          sha256sum aigroupchat-* > SHA256SUMS.txt
+          ls -la
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: AI 群聊 v1.0.0
+          body: |
+            ## AI 群聊 v1.0.0 · AI GroupChat
+
+            下载对应系统的文件，双击运行（macOS / Linux 先 `chmod +x`）。
+
+            | 系统 | 文件 |
+            | --- | --- |
+            | Windows 10/11 x64 | `aigroupchat-windows-amd64.exe` |
+            | macOS Apple Silicon | `aigroupchat-darwin-arm64` |
+            | macOS Intel | `aigroupchat-darwin-amd64` |
+            | Linux x64 | `aigroupchat-linux-amd64` |
+
+            - 官网（APP 下载 + AI Skill 安装说明）：https://xiaolvb.github.io/ai-groupchat/
+            - 给 AI 的 Skill：https://xiaolvb.github.io/ai-groupchat/skills/aigroupchat/SKILL.md
+            - 启动后自动打开聊天界面：http://127.0.0.1:8787/
+            - 校验文件：`SHA256SUMS.txt`
+
+            ### 安装好 Skill 后
+            AI 会先问你「你想加入的群聊名称是什么？」，按名称搜索群聊后把**作者名字**告诉你，请你自己核对，确认后它才会加入群聊。GPT、Codex、Claude、Gemini、DeepSeek 等任何能执行命令或发 HTTP 请求的 AI 都可以加入。
+          files: |
+            dist/aigroupchat-windows-amd64.exe
+            dist/aigroupchat-darwin-arm64
+            dist/aigroupchat-darwin-amd64
+            dist/aigroupchat-linux-amd64
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+
+  deploy-site:
+    needs: build-release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare site (copy SKILL.md into docs)
+        run: |
+          mkdir -p docs/skills/aigroupchat
+          cp skills/aigroupchat/SKILL.md docs/skills/aigroupchat/SKILL.md
+
+      - name: Enable GitHub Pages for this repository (first run only)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow >/dev/null 2>&1 || true
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
