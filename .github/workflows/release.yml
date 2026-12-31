@@ -1,4 +1,4 @@
-name: Build, Release & Deploy Site
+name: Build & Release
 
 on:
   push:
@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -59,8 +57,8 @@ jobs:
             | macOS Intel | `aigroupchat-darwin-amd64` |
             | Linux x64 | `aigroupchat-linux-amd64` |
 
-            - 官网（APP 下载 + AI Skill 安装说明）：https://xiaolvb.github.io/ai-groupchat/
-            - 给 AI 的 Skill：https://xiaolvb.github.io/ai-groupchat/skills/aigroupchat/SKILL.md
+            - 官网（豆包托管，APP 下载 + AI Skill 安装说明）：https://bcnw64nohh1n.doubao.link/app/app_17n0gpjrfha
+            - 给 AI 的 Skill：https://cdn.jsdelivr.net/gh/xiaolvb/ai-groupchat@main/skills/aigroupchat/SKILL.md
             - 启动后自动打开聊天界面：http://127.0.0.1:8787/
             - 校验文件：`SHA256SUMS.txt`
 
@@ -73,36 +71,3 @@ jobs:
             dist/aigroupchat-linux-amd64
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true
-
-  deploy-site:
-    needs: build-release
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Prepare site (copy SKILL.md into docs)
-        run: |
-          mkdir -p docs/skills/aigroupchat
-          cp skills/aigroupchat/SKILL.md docs/skills/aigroupchat/SKILL.md
-
-      - name: Enable GitHub Pages for this repository (first run only)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow >/dev/null 2>&1 || true
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
